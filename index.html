@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Violence District Training · SemzGenerator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0a0806;
+            color: #e8ddd0;
+            font-family: 'Segoe UI', 'Impact', 'Arial Black', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* SPLASH SCREEN */
+        .splash-screen {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse at center, #1a120c 0%, #0a0806 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+            padding: 20px;
+            text-align: center;
+            border: 3px solid #4a3520;
+        }
+        .splash-screen.hidden {
+            opacity: 0;
+            transform: scale(0.95);
+            pointer-events: none;
+        }
+        .splash-title {
+            font-size: clamp(2.5rem, 12vw, 4.5rem);
+            font-weight: 900;
+            letter-spacing: 8px;
+            background: linear-gradient(180deg, #e8c89a 0%, #b8834a 50%, #7a4d28 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 40px rgba(184, 131, 74, 0.3);
+            margin-bottom: 0.25rem;
+            text-transform: uppercase;
+        }
+        .splash-sub {
+            font-size: clamp(1rem, 4vw, 1.8rem);
+            color: #a8835a;
+            letter-spacing: 12px;
+            font-weight: 300;
+            margin-bottom: 2.5rem;
+            border-bottom: 2px solid #4a3520;
+            padding-bottom: 0.8rem;
+            text-transform: uppercase;
+        }
+        .splash-btn {
+            background: linear-gradient(145deg, #d4a373, #8b5e32);
+            border: 3px solid #e8c89a;
+            padding: 16px 56px;
+            border-radius: 8px;
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #0a0806;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #4a2d18, 0 10px 40px rgba(0,0,0,0.8);
+            transition: transform 0.08s, box-shadow 0.08s;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+        }
+        .splash-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #4a2d18, 0 4px 20px rgba(0,0,0,0.6);
+        }
+        .splash-footer {
+            margin-top: 3rem;
+            font-size: 0.9rem;
+            color: #4a3520;
+            letter-spacing: 5px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        /* GAME CONTAINER — TEMA INDUSTRIAL / VIOLENCE */
+        .game-container {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            max-width: 420px;
+            width: 100%;
+            padding: 15px;
+            display: none;
+        }
+
+        .main-board {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: linear-gradient(180deg, #1a120c 0%, #0f0b08 100%);
+            padding: 20px 15px 15px 15px;
+            border-radius: 12px;
+            box-shadow: 
+                0 0 30px rgba(184, 131, 74, 0.15),
+                inset 0 2px 0 #4a3520,
+                inset 0 -2px 0 #1a120c,
+                0 10px 40px rgba(0,0,0,0.9);
+            border: 2px solid #2a1f15;
+            position: relative;
+        }
+        /* Efek metalik / retak */
+        .main-board::before {
+            content: '';
+            position: absolute;
+            inset: 6px;
+            border: 1px solid #4a3520;
+            border-radius: 8px;
+            pointer-events: none;
+            opacity: 0.4;
+        }
+        /* Garis dekorasi */
+        .main-board::after {
+            content: '⚡⚡⚡';
+            position: absolute;
+            bottom: 50px;
+            right: 12px;
+            font-size: 8px;
+            color: #4a3520;
+            letter-spacing: 3px;
+            opacity: 0.3;
+            transform: rotate(90deg);
+        }
+
+        .scoreboard {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin-bottom: 10px;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+        .score-box {
+            display: flex;
+            flex-direction: column;
+            background: rgba(10, 8, 6, 0.6);
+            padding: 4px 12px;
+            border-radius: 6px;
+            border: 1px solid #2a1f15;
+            min-width: 55px;
+        }
+        .score-label {
+            font-size: 9px;
+            color: #6a4f35;
+            letter-spacing: 2px;
+            font-weight: 700;
+            margin-bottom: 2px;
+            text-transform: uppercase;
+        }
+        .score-val {
+            font-size: 26px;
+            font-weight: 900;
+            color: #e8ddd0;
+            font-family: 'Impact', 'Arial Black', sans-serif;
+        }
+        #best-score {
+            color: #e6b172;
+            text-shadow: 0 0 20px rgba(230, 177, 114, 0.3);
+        }
+
+        .controls-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 15px;
+            width: 100%;
+            max-width: 220px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .slider-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #0f0b08;
+            padding: 6px 12px;
+            border-radius: 4px;
+            border: 1px solid #2a1f15;
+            z-index: 10;
+        }
+        .slider-box label {
+            font-size: 10px;
+            color: #8a6f50;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+        .slider-box input[type="range"] {
+            accent-color: #b8834a;
+            cursor: pointer;
+            width: 100px;
+            height: 4px;
+            background: #2a1f15;
+            border-radius: 2px;
+        }
+        .slider-box input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #e8c89a, #b8834a);
+            cursor: pointer;
+            border: 2px solid #1a120c;
+            box-shadow: 0 0 10px rgba(184, 131, 74, 0.4);
+        }
+        .slider-val {
+            font-size: 10px;
+            color: #e6b172;
+            font-weight: 700;
+            width: 28px;
+            text-align: right;
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 350px;
+            height: 350px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        /* Efek lingkaran luar */
+        .canvas-container::before {
+            content: '';
+            position: absolute;
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            border: 2px solid #2a1f15;
+            box-shadow: 0 0 60px rgba(184, 131, 74, 0.05), inset 0 0 60px rgba(0,0,0,0.5);
+            pointer-events: none;
+        }
+        
+        canvas {
+            background: transparent;
+            position: relative;
+            z-index: 2;
+            pointer-events: none;
+            filter: drop-shadow(0 0 15px rgba(184, 131, 74, 0.1));
+        }
+
+        .status-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: 6px;
+            display: none; 
+            pointer-events: none;
+            z-index: 3; 
+            text-shadow: 0 0 30px rgba(0,0,0,0.9), 0 4px 20px rgba(0,0,0,0.8);
+            font-family: 'Impact', 'Arial Black', sans-serif;
+            text-transform: uppercase;
+        }
+        .status-text.safe { 
+            color: #e6b172; 
+            display: block;
+            text-shadow: 0 0 40px rgba(230, 177, 114, 0.4), 0 0 80px rgba(230, 177, 114, 0.2);
+        } 
+        .status-text.fail { 
+            color: #b83a2a; 
+            display: block;
+            text-shadow: 0 0 40px rgba(184, 58, 42, 0.4), 0 0 80px rgba(184, 58, 42, 0.2);
+        } 
+
+        .instruction {
+            margin-top: 15px;
+            font-size: 11px;
+            color: #4a3520;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-weight: 700;
+            position: relative;
+            z-index: 2;
+            background: rgba(10, 8, 6, 0.6);
+            padding: 6px 18px;
+            border-radius: 4px;
+            border: 1px solid #2a1f15;
+        }
+
+        .watermark {
+            margin-top: 10px;
+            font-size: 10px;
+            color: #2a1f15;
+            font-weight: 700;
+            letter-spacing: 3px;
+            background: #0f0b08;
+            padding: 6px 20px;
+            border-radius: 4px;
+            border: 1px solid #2a1f15;
+            text-transform: uppercase;
+        }
+
+        .side-control {
+            display: flex;
+            flex-direction: column;
+        }
+        .space-btn {
+            width: 70px;
+            height: 190px;
+            background: linear-gradient(180deg, #2a1f15 0%, #1a120c 50%, #0f0b08 100%);
+            border: 3px solid #4a3520;
+            border-radius: 8px;
+            color: #e8c89a;
+            font-weight: 900;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #0a0806, 0 10px 30px rgba(0,0,0,0.7);
+            transition: transform 0.05s, box-shadow 0.05s;
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            letter-spacing: 6px;
+            text-shadow: 0 2px 0 #4a3520;
+            text-transform: uppercase;
+            position: relative;
+        }
+        .space-btn::before {
+            content: '▶';
+            position: absolute;
+            font-size: 12px;
+            color: #6a4f35;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0.3;
+        }
+        .space-btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 3px 0 #0a0806, 0 4px 15px rgba(0,0,0,0.6);
+        }
+
+        @media (max-width: 550px) {
+            .side-control {
+                display: none; 
+            }
+            .game-container {
+                max-width: 360px;
+                padding: 5px;
+            }
+            .canvas-container {
+                width: 310px;
+                height: 310px;
+            }
+            .canvas-container::before {
+                width: 280px;
+                height: 280px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- SPLASH SCREEN -->
+<div class="splash-screen" id="splashScreen">
+    <div class="splash-title">Violence District</div>
+    <div class="splash-sub">Training · SemzGenerator</div>
+    <button class="splash-btn" id="startBtn">⚡ Mulai?</button>
+    <div class="splash-footer">— skill check · instant response —</div>
+</div>
+
+<!-- GAME CONTAINER -->
+<div class="game-container" id="gameContainer">
+    <div class="main-board" id="click-zone">
+        <div class="scoreboard">
+            <div class="score-box">
+                <span class="score-label">SCORE</span>
+                <span class="score-val" id="current-score">0</span>
+            </div>
+            <div class="score-box">
+                <span class="score-label">LAST</span>
+                <span class="score-val" id="last-score">0</span>
+            </div>
+            <div class="score-box">
+                <span class="score-label">BEST</span>
+                <span class="score-val" id="best-score">0</span>
+            </div>
+        </div>
+
+        <div class="controls-wrapper">
+            <div class="slider-box">
+                <label for="sizeSlider">SIZE</label>
+                <input type="range" id="sizeSlider" min="0.5" max="1.5" step="0.05" value="1.0">
+                <span class="slider-val" id="sizeVal">1.0x</span>
+            </div>
+            <div class="slider-box">
+                <label for="speedSlider">SPEED</label>
+                <input type="range" id="speedSlider" min="0.5" max="2.0" step="0.1" value="1.0">
+                <span class="slider-val" id="speedVal">1.0x</span>
+            </div>
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="gameCanvas" width="350" height="350"></canvas>
+            <div class="status-text" id="status-display"></div>
+        </div>
+
+        <div class="instruction">⟡ TAP LAYAR ATAU TEKAN SPACE ⟡</div>
+        <div class="watermark">SemzGeneratorTraining</div>
+    </div>
+
+    <div class="side-control">
+        <button class="space-btn" id="space-trigger">SPACE</button>
+    </div>
+</div>
+
+<script>
+    // SPLASH LOGIC
+    const splash = document.getElementById('splashScreen');
+    const gameContainer = document.getElementById('gameContainer');
+    const startBtn = document.getElementById('startBtn');
+
+    startBtn.addEventListener('click', () => {
+        splash.classList.add('hidden');
+        gameContainer.style.display = 'flex';
+        initGame();
+    });
+
+    // GAME LOGIC (tidak berubah)
+    let gameInitialized = false;
+    function initGame() {
+        if (gameInitialized) return;
+        gameInitialized = true;
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const currentScoreEl = document.getElementById('current-score');
+        const lastScoreEl = document.getElementById('last-score');
+        const bestScoreEl = document.getElementById('best-score');
+        const statusDisplay = document.getElementById('status-display');
+        const spaceTrigger = document.getElementById('space-trigger');
+        const clickZone = document.getElementById('click-zone');
+        
+        const sizeSlider = document.getElementById('sizeSlider');
+        const sizeVal = document.getElementById('sizeVal');
+        const speedSlider = document.getElementById('speedSlider');
+        const speedVal = document.getElementById('speedVal');
+
+        let score = 0;
+        let lastScore = 0;
+        let bestScore = 0;
+        
+        const center = 175;
+        const baseRadius = 110;
+        let radius = baseRadius;
+        let currentScale = 1.0;
+
+        let needleAngle = 0; 
+        const baseSpeed = 0.065;
+        let currentSpeedMultiplier = 1.0; 
+
+        let zoneStart = 0;
+        let zoneEnd = 0;
+        let greatZoneEnd = 0;
+        let statusTimeout = null;
+
+        function randomRange(min, max) {
+            return Math.random() * (max - min) + min;
+        }
+
+        function generateNewZone() {
+            let baseAngle = needleAngle + randomRange(2.5, 4.2);
+            zoneStart = baseAngle % (Math.PI * 2);
+            const zoneLength = randomRange(0.85, 1.0); 
+            zoneEnd = (zoneStart + zoneLength) % (Math.PI * 2);
+            const greatZoneLength = 0.12; 
+            greatZoneEnd = (zoneStart + greatZoneLength) % (Math.PI * 2);
+        }
+
+        function drawArc(start, end, width, color) {
+            ctx.beginPath();
+            if (start > end) {
+                ctx.arc(center, center, radius, start, Math.PI * 2);
+                ctx.arc(center, center, radius, 0, end);
+            } else {
+                ctx.arc(center, center, radius, start, end);
+            }
+            ctx.strokeStyle = color;
+            ctx.lineWidth = width * currentScale; 
+            ctx.stroke();
+        }
+
+        function drawCapLine(angle, width, color) {
+            ctx.save();
+            ctx.translate(center, center);
+            ctx.rotate(angle);
+            ctx.beginPath();
+            ctx.moveTo(radius - (width * currentScale) / 2, 0);
+            ctx.lineTo(radius + (width * currentScale) / 2, 0);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2 * currentScale; 
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Jalur utama (metalik gelap)
+            ctx.beginPath();
+            ctx.arc(center, center, radius, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(74, 53, 32, 0.6)';
+            ctx.lineWidth = 3 * currentScale;
+            ctx.stroke();
+
+            // Outline zona (emas)
+            drawArc(zoneStart, zoneEnd, 14, '#b8834a');
+            // Isian zona (gelap pekat)
+            drawArc(zoneStart, zoneEnd, 10, '#0a0806');
+            // Great zone (emas terang)
+            drawArc(zoneStart, greatZoneEnd, 14, '#e8c89a');
+            // Garis cap (emas)
+            drawCapLine(zoneStart, 14, '#b8834a');
+            drawCapLine(zoneEnd, 14, '#b8834a');
+
+            // Jarum (merah tembaga dengan efek)
+            ctx.save();
+            ctx.translate(center, center);
+            ctx.rotate(needleAngle);
+            
+            // Bayangan jarum
+            ctx.shadowColor = 'rgba(184, 131, 74, 0.3)';
+            ctx.shadowBlur = 15;
+            
+            ctx.beginPath();
+            ctx.moveTo(-10 * currentScale, 0);
+            ctx.lineTo(radius + (20 * currentScale), 0);
+            ctx.strokeStyle = '#c0392b';
+            ctx.lineWidth = 4 * currentScale;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            
+            ctx.shadowBlur = 0;
+            
+            ctx.beginPath();
+            ctx.arc(0, 0, 6 * currentScale, 0, Math.PI * 2);
+            ctx.fillStyle = '#c0392b';
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.restore();
+        }
+
+        function isPastZone(angle, start, end) {
+            let totalLength = (end - start + Math.PI * 2) % (Math.PI * 2);
+            let currentDistance = (angle - start + Math.PI * 2) % (Math.PI * 2);
+            return currentDistance > totalLength && currentDistance < totalLength + 0.15;
+        }
+
+        function update() {
+            needleAngle += baseSpeed * currentSpeedMultiplier;
+            if (needleAngle > Math.PI * 2) {
+                needleAngle -= Math.PI * 2;
+            }
+
+            if (isPastZone(needleAngle, zoneStart, zoneEnd)) {
+                triggerFail();
+            }
+
+            draw();
+            requestAnimationFrame(update);
+        }
+
+        function checkHit(angle, start, end) {
+            let totalLength = (end - start + Math.PI * 2) % (Math.PI * 2);
+            let currentDistance = (angle - start + Math.PI * 2) % (Math.PI * 2);
+            return currentDistance <= totalLength;
+        }
+
+        function triggerFail() {
+            lastScore = score;
+            if (score > bestScore) {
+                bestScore = score;
+                bestScoreEl.innerText = bestScore;
+            }
+            score = 0;
+            currentScoreEl.innerText = score;
+            lastScoreEl.innerText = lastScore;
+            showStatus('FAIL', 'fail'); 
+            generateNewZone();
+        }
+
+        function handleAction() {
+            if (checkHit(needleAngle, zoneStart, zoneEnd)) {
+                score++;
+                currentScoreEl.innerText = score;
+                showStatus('HIT!', 'safe'); 
+                generateNewZone();
+            } else {
+                triggerFail();
+            }
+        }
+
+        function showStatus(text, className) {
+            if (statusTimeout) clearTimeout(statusTimeout);
+            statusDisplay.className = "status-text";
+            statusDisplay.innerText = "";
+            void statusDisplay.offsetWidth;
+            statusDisplay.innerText = text;
+            statusDisplay.className = `status-text ${className}`;
+            statusTimeout = setTimeout(() => {
+                statusDisplay.className = "status-text";
+                statusDisplay.innerText = "";
+            }, 400);
+        }
+
+        sizeSlider.addEventListener('input', (e) => {
+            currentScale = parseFloat(e.target.value);
+            radius = baseRadius * currentScale; 
+            sizeVal.innerText = currentScale.toFixed(1) + 'x';
+        });
+
+        speedSlider.addEventListener('input', (e) => {
+            currentSpeedMultiplier = parseFloat(e.target.value);
+            speedVal.innerText = currentSpeedMultiplier.toFixed(1) + 'x';
+        });
+
+        [sizeSlider, speedSlider].forEach(slider => {
+            slider.addEventListener('mousedown', (e) => e.stopPropagation());
+            slider.addEventListener('touchstart', (e) => e.stopPropagation());
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault(); 
+                handleAction();
+            }
+        });
+
+        clickZone.addEventListener('mousedown', (e) => {
+            if(e.target.id !== 'space-trigger' && e.target.id !== 'sizeSlider' && e.target.id !== 'speedSlider') handleAction();
+        });
+        clickZone.addEventListener('touchstart', (e) => {
+            e.preventDefault(); 
+            if(e.target.id !== 'space-trigger' && e.target.id !== 'sizeSlider' && e.target.id !== 'speedSlider') handleAction();
+        });
+
+        spaceTrigger.addEventListener('mousedown', (e) => {
+            e.stopPropagation();
+            handleAction();
+        });
+        spaceTrigger.addEventListener('touchstart', (e) => {
+            e.preventDefault(); 
+            e.stopPropagation();
+            handleAction();
+        });
+
+        generateNewZone();
+        update();
+    }
+</script>
+</body>
+</html>
